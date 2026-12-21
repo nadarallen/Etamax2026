@@ -90,16 +90,19 @@ function ProfileContent() {
         if (!trimmedCode) return;
 
         let active = true;
-        checkBypassCodeAction(trimmedCode)
-            .then(isValid => {
-                if (active) setIsBypassValid(isValid);
-            })
-            .catch(error => {
-                console.error('Failed to validate payment bypass code', error);
-            });
+        const timeout = setTimeout(() => {
+            checkBypassCodeAction(trimmedCode)
+                .then(isValid => {
+                    if (active) setIsBypassValid(isValid);
+                })
+                .catch(error => {
+                    console.error('Failed to validate payment bypass code', error);
+                });
+        }, 600);
 
         return () => {
             active = false;
+            clearTimeout(timeout);
         };
     }, [bypassCode]);
 
