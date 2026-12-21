@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getUserRegistrationsAction, getUserProfileAction } from '@/server-actions/user';
 import { cancelRegistrationAction } from '@/server-actions/registration';
+import { checkBypassCodeAction } from '@/server-actions/payment';
 import { CheckCircle2, AlertCircle, X, Trash2, ArrowLeft, CreditCard } from 'lucide-react';
 import useRazorpay from '@/hooks/useRazorpay';
 import Script from 'next/script';
@@ -21,6 +22,7 @@ function PaymentConfirmContent() {
     const [allRegs, setAllRegs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState(null);
+    const [isBypassValid, setIsBypassValid] = useState(false);
     const { processPayment, isProcessing } = useRazorpay();
     const [calculating, setCalculating] = useState(false);
     const [showOfflineModal, setShowOfflineModal] = useState(false);
@@ -28,6 +30,24 @@ function PaymentConfirmContent() {
     useEffect(() => {
         loadData();
     }, []);
+
+    useEffect(() => {
+        setIsBypassValid(false);
+        if (!bypassCode) return;
+
+        let active = true;
+        checkBypassCodeAction(bypassCode)
+            .then(isValid => {
+                if (active) setIsBypassValid(isValid);
+            })
+            .catch(error => {
+                console.error('Failed to validate payment bypass code', error);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [bypassCode]);
 
     async function loadData() {
         setLoading(true);
@@ -109,10 +129,6 @@ function PaymentConfirmContent() {
 
     // Check if user has any group events registered (regardless of team status)
     const hasGroupEventRegistration = activeRegs.some(r => r.event?.type === 'group');
-
-    // Validate bypass code against environment variable
-    const VALID_BYPASS_CODE = process.env.NEXT_PUBLIC_PAYMENT_BYPASS_CODE || 'BYPASS2026';
-    const isBypassValid = bypassCode && bypassCode.trim() === VALID_BYPASS_CODE;
 
     // Eligibility: Must have technical, cultural, seminar, and all 3 days
     // Team requirement: Only if user has registered for a group event, they must be in a team

@@ -7,10 +7,24 @@ import Event from '@/models/Event';
 import Team, { TeamStatus, PaymentStatus as TeamPaymentStatus } from '@/models/Team';
 import Registration, { RegStatus } from '@/models/Registration';
 import { getSession } from '@/lib/auth';
-import { randomUUID } from 'crypto';
+import { randomUUID, timingSafeEqual } from 'crypto';
 
 function isMockPaymentMode(): boolean {
     return !process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID.includes('placeholder');
+}
+
+function timingSafeStringEqual(value: string | undefined, expected: string | undefined): boolean {
+    if (!value || !expected) return false;
+
+    const valueBuffer = Buffer.from(value);
+    const expectedBuffer = Buffer.from(expected);
+    if (valueBuffer.length !== expectedBuffer.length) return false;
+
+    return timingSafeEqual(valueBuffer, expectedBuffer);
+}
+
+export async function checkBypassCodeAction(code: string): Promise<boolean> {
+    return timingSafeStringEqual(code, process.env.PAYMENT_BYPASS_CODE);
 }
 
 // Prompt 17: Initiate Payment
@@ -26,7 +40,7 @@ export async function initiatePaymentAction(eventId: string, slotId: string, tea
         if (!event) return { error: "Event not found" };
 
         // Verify Bypass Code if provided (Security check)
-        const isBypassValid = bypassCode && process.env.PAYMENT_BYPASS_CODE && bypassCode === process.env.PAYMENT_BYPASS_CODE;
+        const isBypassValid = timingSafeStringEqual(bypassCode, process.env.PAYMENT_BYPASS_CODE);
         if (bypassCode && !isBypassValid) {
             return { error: "Invalid Bypass Code" };
         }
