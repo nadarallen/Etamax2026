@@ -1,23 +1,16 @@
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/db';
 import Registration, { RegStatus } from '@/models/Registration';
 import Team, { TeamStatus } from '@/models/Team';
 import Slot from '@/models/Slot';
+import { isAuthorizedCronRequest } from '@/lib/cron-auth';
 
 export const dynamic = 'force-dynamic'; // Ensure not cached
 
-export async function GET(request: Request) {
-    // 0. Verify Authorization (CRON_SECRET) to prevent public abuse
-    // Vercel Cron sends specific header, or we can use a query param secret
-    const authHeader = request.headers.get('authorization');
-    if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-        // Fallback: Check query param for manual trigger convenience
-        const url = new URL(request.url);
-        const key = url.searchParams.get('key');
-        if (key !== process.env.CRON_SECRET) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+export async function GET(request: NextRequest) {
+    if (!isAuthorizedCronRequest(request)) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     try {
