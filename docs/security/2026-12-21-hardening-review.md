@@ -47,3 +47,11 @@ still reads `NEXT_PUBLIC_PAYMENT_BYPASS_CODE` and has a hard-coded fallback lite
 2. **Set `CRON_SECRET`** (strong random value, no trailing whitespace) in the runtime env. On Vercel this makes the cron send the matching header. On Docker, add a host or sidecar cron that calls `/api/cron/cleanup` with `Authorization: Bearer $CRON_SECRET`, or pending registrations will never be released.
 3. For seeding, export `SEED_SUPERADMIN_PASSWORD` / `SEED_CLUBADMIN_PASSWORD` in the shell (see nit above). Never commit them.
 4. Ensure `RAZORPAY_KEY_ID` is a real (rotated) key in production, otherwise mock mode turns on.
+
+## Coordinator follow-up 2026-12-21
+
+- H1 fixed in `115d9b4` (profile page validates the code via `checkBypassCodeAction`; `NEXT_PUBLIC_PAYMENT_BYPASS_CODE` and the hard-coded fallback are gone from `src/` and `scripts/`), with a 600 ms debounce in `4cfe074` so typing does not exhaust the rate limit.
+- H2 fixed in `bde72e9`: `checkBypassCodeAction` requires a session, a string of 1–64 chars, and passes `bypassCheckLimiter` (Upstash sliding window 5/min per user; allows when Upstash is not configured, like the middleware).
+- Seed nit fixed in `944d469` (`SEED_*_PASSWORD` from the environment or `.env.local`).
+- Checks at `4cfe074`: `tsc --noEmit` exit 0; eslint 179 errors (unchanged from master), 141 warnings; `next build` compiles (page-data collection needs production env vars, as on master); gitleaks on `2723606..HEAD` clean.
+- Still open: H3 (eligibility and bypass enforced only in the browser; product decision), H4 (unused `initiatePaymentAction`), and tomorrow's F1/F6/F7.
