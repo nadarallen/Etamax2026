@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getUserProfileAction, getUserRegistrationsAction } from '@/server-actions/user';
 import { cancelRegistrationAction } from '@/server-actions/registration';
+import { checkBypassCodeAction } from '@/server-actions/payment';
 import Link from 'next/link';
 import { Calendar, MapPin, ExternalLink, User, ArrowLeft, Trash2, Eye, EyeOff } from 'lucide-react';
 import CriteriaProgress from '@/components/CriteriaProgress';
@@ -15,6 +16,7 @@ function ProfileContent() {
     const bypassCodeParam = searchParams.get('bypass') || '';
     const [bypassCode, setBypassCode] = useState(bypassCodeParam);
     const [showBypass, setShowBypass] = useState(false);
+    const [isBypassValid, setIsBypassValid] = useState(false);
 
     const [user, setUser] = useState(null);
     const [registrations, setRegistrations] = useState([]);
@@ -70,10 +72,6 @@ function ProfileContent() {
         days.has(3) &&
         (!hasGroupEventRegistration || hasTeamEvent); // If has group event, must have team
 
-    // Validate bypass code against environment variable
-    const VALID_BYPASS_CODE = process.env.NEXT_PUBLIC_PAYMENT_BYPASS_CODE || 'BYPASS2026';
-    const isBypassValid = bypassCode && bypassCode.trim() === VALID_BYPASS_CODE;
-
     // Check for blocking team payment conditions -> REMOVED to allow member payments
     const hasUnpaidTeamDependency = false;
 
@@ -85,6 +83,25 @@ function ProfileContent() {
 
     const hasPayableEvents = payableEvents.length > 0;
     const hasWaitingEvents = waitingEvents.length > 0;
+
+    useEffect(() => {
+        setIsBypassValid(false);
+        const trimmedCode = bypassCode.trim();
+        if (!trimmedCode) return;
+
+        let active = true;
+        checkBypassCodeAction(trimmedCode)
+            .then(isValid => {
+                if (active) setIsBypassValid(isValid);
+            })
+            .catch(error => {
+                console.error('Failed to validate payment bypass code', error);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [bypassCode]);
 
     // Helper function to calculate price for a registration
     // Team leaders pay full price, team members pay 0
