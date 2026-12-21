@@ -33,8 +33,8 @@ const UserSchema = new mongoose.Schema({
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
 
 async function seed() {
-    const superadminPassword = process.env.SEED_SUPERADMIN_PASSWORD;
-    const clubadminPassword = process.env.SEED_CLUBADMIN_PASSWORD;
+    const superadminPassword = process.env.SEED_SUPERADMIN_PASSWORD || envVars.SEED_SUPERADMIN_PASSWORD;
+    const clubadminPassword = process.env.SEED_CLUBADMIN_PASSWORD || envVars.SEED_CLUBADMIN_PASSWORD;
     if (!superadminPassword || superadminPassword.length < 12 ||
         !clubadminPassword || clubadminPassword.length < 12) {
         console.error('SEED_SUPERADMIN_PASSWORD and SEED_CLUBADMIN_PASSWORD must both be set to at least 12 characters.');
