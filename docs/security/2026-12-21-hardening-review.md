@@ -55,3 +55,12 @@ still reads `NEXT_PUBLIC_PAYMENT_BYPASS_CODE` and has a hard-coded fallback lite
 - Seed nit fixed in `944d469` (`SEED_*_PASSWORD` from the environment or `.env.local`).
 - Checks at `4cfe074`: `tsc --noEmit` exit 0; eslint 179 errors (unchanged from master), 141 warnings; `next build` compiles (page-data collection needs production env vars, as on master); gitleaks on `2723606..HEAD` clean.
 - Still open: H3 (eligibility and bypass enforced only in the browser; product decision), H4 (unused `initiatePaymentAction`), and tomorrow's F1/F6/F7.
+
+## Follow-up 2026-12-21 (evening): F1, F6, F7
+
+- F1 fixed in `b6dfbd8`: no hard-coded JWT secret. `src/lib/auth.ts` throws when `JWT_SECRET` is unset; the middleware treats every token as invalid without it.
+- F6 fixed in `dc8e785`: the middleware accepts a session only when the JWT verifies and `role` is a known `Role`. Otherwise API paths get 401 and pages redirect to `/login`, and an invalid `session` cookie is deleted. The STUDENT fallback is gone.
+- F7 fixed in `e0254fb`: unused `GET /api/admin/seed` deleted; `scripts/seed-admin.js` covers seeding.
+- Checks at `e0254fb`: `tsc --noEmit` exit 0; `src/middleware.ts` now lint-clean; eslint total down by one error from the branch base; gitleaks on `98c7ec5..HEAD` clean.
+- Still open: H3 (eligibility enforced only in the browser; product decision), H4 (unused `initiatePaymentAction`).
+- Status: the project is a development copy, not in production. Credentials that leaked in earlier history must be revoked at each provider; code changes do not remove them from history.
