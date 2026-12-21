@@ -47,10 +47,7 @@ export async function registerAction(prevState: AuthState, formData: FormData): 
             return { error: 'User already exists with this email.' };
         }
 
-        // Determine Role
-        let role = Role.STUDENT;
-        if (email === 'superadmin@etamax.com') role = Role.SUPER_ADMIN;
-        if (email === 'clubadmin@etamax.com') role = Role.CLUB_ADMIN;
+        const role = Role.STUDENT;
 
         // Enforce Roll Number and Branch for Students
         if (role === Role.STUDENT) {
