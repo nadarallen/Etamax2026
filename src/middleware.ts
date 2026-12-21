@@ -20,6 +20,10 @@ const ratelimit = isRedisConfigured
 
 const PUBLIC_ROUTES = ['/login', '/register', '/', '/api/webhooks/razorpay', '/api/cron/cleanup'];
 
+function isRole(role: unknown): role is Role {
+    return Object.values(Role).some((validRole) => validRole === role);
+}
+
 // RBAC Rules
 const ROLE_Access = {
     [Role.STUDENT]: ['/student', '/events', '/teams'],
@@ -32,18 +36,19 @@ export async function middleware(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for') ?? '127.0.0.1';
 
     // 0. Authenticate & Detect Role Early
-    const accessToken = req.cookies.get('session')?.value;
-    let userRole = null;
+    const sessionCookie = req.cookies.get('session');
+    const accessToken = sessionCookie?.value;
+    let userRole: Role | null = null;
 
     if (accessToken) {
         try {
             const secret = process.env.JWT_SECRET;
-            if (!secret) {
-                throw new Error('JWT_SECRET is not set');
+            if (secret) {
+                const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(secret));
+                if (isRole(payload.role)) {
+                    userRole = payload.role;
+                }
             }
-            const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(secret));
-            const metadata = (payload as any) || {};
-            userRole = metadata.role;
         } catch (e) {
             // Invalid token, ignore
         }
@@ -82,12 +87,15 @@ export async function middleware(req: NextRequest) {
     }
 
     // 3. Auth Check (If we are here, it's a protected route and we need a token)
-    if (!accessToken || !process.env.JWT_SECRET) {
-        return NextResponse.redirect(new URL('/login', req.url));
+    if (!userRole) {
+        const response = path.startsWith('/api/')
+            ? NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            : NextResponse.redirect(new URL('/login', req.url));
+        if (sessionCookie) {
+            response.cookies.delete('session');
+        }
+        return response;
     }
-
-    // userRole is already parsed above
-    if (!userRole) userRole = Role.STUDENT; // Fallback if token parse failed logic somehow slipped (shouldn't happen due to accessToken check above)
 
 
     // 3. Role Based Access Control
