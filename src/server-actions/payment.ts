@@ -9,6 +9,10 @@ import Registration, { RegStatus } from '@/models/Registration';
 import { getSession } from '@/lib/auth';
 import { randomUUID } from 'crypto';
 
+function isMockPaymentMode(): boolean {
+    return !process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID.includes('placeholder');
+}
+
 // Prompt 17: Initiate Payment
 export async function initiatePaymentAction(eventId: string, slotId: string, teamId?: string, bypassCode?: string) {
     const session = await getSession();
@@ -74,7 +78,7 @@ export async function initiatePaymentAction(eventId: string, slotId: string, tea
         };
 
         // Check for Mock Mode
-        const isMock = !process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID.includes('placeholder');
+        const isMock = isMockPaymentMode();
 
         let order;
         if (isMock) {
@@ -117,10 +121,19 @@ export async function initiatePaymentAction(eventId: string, slotId: string, tea
 export async function simulateMockPaymentAction(orderId: string, shouldSucceed: boolean = true) {
     const session = await getSession();
     if (!session || !session.user.id) return { error: "Unauthorized" };
+    if (!isMockPaymentMode() || !orderId.startsWith('mock_order_')) {
+        return { error: "Unauthorized" };
+    }
 
     await connectToDatabase();
     const payment = await Payment.findOne({ gatewayOrderId: orderId });
-    if (!payment) return { error: "Payment not found" };
+    if (
+        !payment ||
+        String(payment.userId) !== String(session.user.id) ||
+        payment.status !== PaymentStatus.INITIATED
+    ) {
+        return { error: "Unauthorized" };
+    }
 
     const { userId, eventId, slotId, teamId } = payment.metadata as any;
 
