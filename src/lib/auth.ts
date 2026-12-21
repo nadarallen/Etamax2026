@@ -1,8 +1,14 @@
 import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify } from 'jose';
 
-const SECRET_KEY = process.env.JWT_SECRET || 'super-secret-key-change-me';
-const key = new TextEncoder().encode(SECRET_KEY);
+function getKey() {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error('JWT_SECRET is not set');
+    }
+
+    return new TextEncoder().encode(secret);
+}
 
 export enum Role {
     STUDENT = 'STUDENT',
@@ -22,12 +28,12 @@ export async function signToken(payload: SessionPayload) {
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
         .setExpirationTime('2h') // Extended session for ease
-        .sign(key);
+        .sign(getKey());
 }
 
 export async function verifyToken(token: string): Promise<SessionPayload | null> {
     try {
-        const { payload } = await jwtVerify(token, key);
+        const { payload } = await jwtVerify(token, getKey());
         return payload as unknown as SessionPayload;
     } catch (error) {
         return null;

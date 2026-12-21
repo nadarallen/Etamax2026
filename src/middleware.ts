@@ -37,7 +37,11 @@ export async function middleware(req: NextRequest) {
 
     if (accessToken) {
         try {
-            const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(process.env.JWT_SECRET || 'super-secret-key-change-me'));
+            const secret = process.env.JWT_SECRET;
+            if (!secret) {
+                throw new Error('JWT_SECRET is not set');
+            }
+            const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(secret));
             const metadata = (payload as any) || {};
             userRole = metadata.role;
         } catch (e) {
@@ -78,7 +82,7 @@ export async function middleware(req: NextRequest) {
     }
 
     // 3. Auth Check (If we are here, it's a protected route and we need a token)
-    if (!accessToken) {
+    if (!accessToken || !process.env.JWT_SECRET) {
         return NextResponse.redirect(new URL('/login', req.url));
     }
 
