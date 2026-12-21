@@ -33,13 +33,20 @@ const UserSchema = new mongoose.Schema({
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
 
 async function seed() {
+    const superadminPassword = process.env.SEED_SUPERADMIN_PASSWORD;
+    const clubadminPassword = process.env.SEED_CLUBADMIN_PASSWORD;
+    if (!superadminPassword || superadminPassword.length < 12 ||
+        !clubadminPassword || clubadminPassword.length < 12) {
+        console.error('SEED_SUPERADMIN_PASSWORD and SEED_CLUBADMIN_PASSWORD must both be set to at least 12 characters.');
+        process.exit(1);
+    }
+
     console.log('🌱 Seeding Test User...');
     try {
         await mongoose.connect(MONGODB_URI);
 
         const email = 'superadmin@etamax.com';
-        const password = 'password123';
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(superadminPassword, 10);
 
         // Check if exists
         const exists = await User.findOne({ email });
@@ -65,8 +72,7 @@ async function seed() {
     console.log('🌱 Seeding Club Admin...');
     try {
         const email = 'clubadmin@etamax.com';
-        const password = 'password123';
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(clubadminPassword, 10);
 
         // Check if exists
         const exists = await User.findOne({ email });
