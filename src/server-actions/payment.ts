@@ -7,6 +7,7 @@ import Event from '@/models/Event';
 import Team, { TeamStatus, PaymentStatus as TeamPaymentStatus } from '@/models/Team';
 import Registration, { RegStatus } from '@/models/Registration';
 import { getSession } from '@/lib/auth';
+import { bypassCheckLimiter } from '@/lib/ratelimit';
 import { randomUUID, timingSafeEqual } from 'crypto';
 
 function isMockPaymentMode(): boolean {
@@ -23,7 +24,15 @@ function timingSafeStringEqual(value: string | undefined, expected: string | und
     return timingSafeEqual(valueBuffer, expectedBuffer);
 }
 
-export async function checkBypassCodeAction(code: string): Promise<boolean> {
+export async function checkBypassCodeAction(code: unknown): Promise<boolean> {
+    if (typeof code !== 'string' || code.length < 1 || code.length > 64) return false;
+
+    const session = await getSession();
+    if (!session?.user?.id) return false;
+
+    const { success } = await bypassCheckLimiter.limit(`bypass:${session.user.id}`);
+    if (!success) return false;
+
     return timingSafeStringEqual(code, process.env.PAYMENT_BYPASS_CODE);
 }
 
