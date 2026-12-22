@@ -17,8 +17,7 @@ const UserSchema = new mongoose.Schema({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     role: { type: String, default: 'STUDENT' },
-    passwordHash: { type: String, select: false },
-    generatedPassword: { type: String, select: false } // Added to ensure it saves
+    passwordHash: { type: String, select: false }
 }, { timestamps: true });
 
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
@@ -46,14 +45,12 @@ async function seedAdmin() {
                 name: 'Super Admin',
                 email: ADMIN_EMAIL,
                 role: 'SUPER_ADMIN',
-                passwordHash: passwordHash,
-                generatedPassword: ADMIN_PASSWORD
+                passwordHash: passwordHash
             });
             console.log(`✅ Super Admin created: ${ADMIN_EMAIL}`);
         }
 
-        console.log(`✅ Super Admin configured: ${result.email}`);
-        console.log(`🔑 Password set from .env: ${ADMIN_PASSWORD}`);
+        console.log(`✅ Super Admin configured: ${ADMIN_EMAIL}`);
         process.exit(0);
 
     } catch (error) {

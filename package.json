@@ -6,7 +6,9 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test scripts/migrations/*.test.js",
+    "migrate:unset-generated-password": "node scripts/migrations/2026-12-22-unset-generated-password.js"
   },
   "dependencies": {
     "@types/nodemailer": "^7.0.4",
