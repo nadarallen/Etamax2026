@@ -38,6 +38,9 @@ const UserSchema: Schema = new Schema(
         semester: { type: String }, // Required for Students
         clerkId: { type: String, index: true },
         passwordHash: { type: String, select: false }, // Security: Never query by default
+        // Legacy plain-text field: declared only so queries never load old values; the setter discards writes.
+        // Remove once scripts/migrations/2026-12-22-unset-generated-password.js has been applied.
+        generatedPassword: { type: String, select: false, set: () => undefined },
         refreshToken: { type: String, select: false },
     },
     { timestamps: true }

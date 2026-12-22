@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test scripts/migrations/*.test.js",
+    "test": "node --test scripts/migrations/*.test.js scripts/tests/*.test.js",
     "migrate:unset-generated-password": "node scripts/migrations/2026-12-22-unset-generated-password.js"
   },
   "dependencies": {
