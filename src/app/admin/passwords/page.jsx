@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getAllUserPasswordsAction } from '@/server-actions/admin';
+import { toCsvRow } from '@/lib/csv';
 import { Search, Download, Users } from 'lucide-react';
 
 export default function AdminPasswordsPage() {
@@ -47,8 +48,8 @@ export default function AdminPasswordsPage() {
         ]);
 
         const csvContent = [
-            headers.join(','),
-            ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            toCsvRow(headers),
+            ...rows.map(toCsvRow)
         ].join('\n');
 
         const blob = new Blob([csvContent], { type: 'text/csv' });
