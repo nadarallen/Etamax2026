@@ -67,10 +67,13 @@ still reads `NEXT_PUBLIC_PAYMENT_BYPASS_CODE` and has a hard-coded fallback lite
 
 ## Follow-up 2026-12-22: plain-text passwords
 
-- `user.generatedPassword` is no longer in the schema and nothing writes it (registration, admin reset and
+- `user.generatedPassword` is gone from the `IUser` type and nothing writes it (registration, admin reset and
   `scripts/seed-admin.js`). Passwords are still emailed; only the bcrypt hash is stored.
 - The admin export and `/admin/passwords` page (now "Student Accounts") list all students with no password.
-- `getUsersAction` now uses a field allow-list, so legacy values are not returned before the migration runs.
-- **Pending:** existing values remain in the database until
-  `npm run migrate:unset-generated-password` is run (`-- --dry-run` first) with `MONGODB_URI` set.
+- The schema keeps a hidden placeholder (`select: false`, setter discards writes) so queries never load legacy
+  values before the migration runs. `getUsersAction` also uses a field allow-list.
+- CSV cells on `/admin/passwords` are escaped and formula prefixes neutralised. Other CSV exports are unchanged.
+- **Pending:** existing values remain in the database until the migration is run with `MONGODB_URI` set:
+  `npm run migrate:unset-generated-password` (dry run), then the same with `-- --apply`. Deploy this code first
+  (old code writes the field again), then migrate, then remove the schema placeholder.
 - History purge of `.env` files: plan in `env-history-purge-plan.md`; not run.

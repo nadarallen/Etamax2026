@@ -5,8 +5,8 @@ No secret values appear here. Variable and file names only.
 
 ## What is in history
 
-`.env.local` and `src/.env` were committed between `2b6f5cb` (2026-01-15) and their removal in `b39ae75`
-(2026-06-23). Every commit in that range still carries them.
+`.env.local` (from `2b6f5cb`, 2026-01-15) and `src/.env` (from `d090537`, 2026-01-26) were committed until their
+removal in `b39ae75` (2026-06-23). Commits in that range still carry them.
 
 | Commit | What it has |
 |---|---|
@@ -22,13 +22,28 @@ Variable names in the last historical versions:
   `RAZORPAY_KEY_SECRET`, `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`, `REDIS_HTTP_TOKEN` and non-secret settings
 
 `env-example.txt`, `env_report.json` (short status strings) and `sendMail.js` (reads `process.env`) showed no
-secrets in this check. Separately, four Supabase scripts (added at the repo root in `fa42720`, still tracked under
+secrets in this check.
+
+The lists above come from the **last** versions. History holds several distinct values for some credentials
+(counted across all versions of both files; "placeholder" means the text looks like a template value):
+
+| Variable | Distinct values | Note |
+|---|---|---|
+| `EMAIL_PASS` | 3 | plus 1 for `EMAIL_PASS_2`: 4 mail passwords |
+| `RAZORPAY_KEY_SECRET` | 4 | 2 look like placeholders; key IDs likewise |
+| `MONGODB_URI` | 3 | 1 Atlas URI with credentials, 2 local URIs without |
+| `JWT_SECRET` | 2 | both read like defaults, but may have signed real sessions |
+| payment bypass code | 2 | public and server variable names together |
+| `ADMIN_PASSWORD`, `REDIS_HTTP_TOKEN` | 1 each | |
+| `CRON_SECRET`, `UPSTASH_REDIS_REST_TOKEN`, `NEXTAUTH_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | 1 each | placeholder-like | Separately, four Supabase scripts (added at the repo root in `fa42720`, still tracked under
 `scripts/`) hard-code a Supabase **publishable** key. Disable that key or project if unused; this plan does not
 remove those files.
 
 ## 1. Rotate first (before any rewrite)
 
-A rewrite does not revoke anything. Treat every value as compromised, in this order:
+A rewrite does not revoke anything. **Every value ever committed must be revoked, not only the latest one:**
+delete every Razorpay key pair and mail app password ever issued for the project, and change every database user
+password that appeared. Treat all of them as compromised, in this order:
 
 1. MongoDB user password in `MONGODB_URI` (full user data, including legacy plain-text passwords). Review Atlas
    network access and access logs.
@@ -39,7 +54,7 @@ A rewrite does not revoke anything. Treat every value as compromised, in this or
 6. `UPSTASH_REDIS_REST_TOKEN`, `REDIS_HTTP_TOKEN`.
 7. `CRON_SECRET` (at least one historical value equals the example placeholder) and `PAYMENT_BYPASS_CODE`.
 
-Then run the `generatedPassword` migration (`scripts/migrations/`), and reset student passwords: they sat in plain
+Then run the `generatedPassword` migration (`scripts/migrations/`, `-- --apply` to write), and reset student passwords: they sat in plain
 text in a database whose URI was in the repository.
 
 ## 2. Prepare
@@ -79,17 +94,19 @@ Gitleaks can miss connection strings, so also search for the old values without 
 (run inside `etamax-purge.git`; prints variable names only):
 
 ```sh
-for spec in .env.local src/.env; do
-  git -C ../etamax-backup.git show "b39ae75^:$spec" | grep -E '^[A-Z0-9_]*(SECRET|TOKEN|PASS|URI|CODE)[A-Z0-9_]*=' |
-  while IFS='=' read -r name value; do
-    value=$(printf '%s' "$value" | tr -d "\"'\r")
-    [ ${#value} -ge 8 ] && [ -n "$(git log --all --format=%h -S"$value")" ] && echo "still present: $name ($spec)"
+for file in .env.local src/.env; do
+  for rev in $(git -C ../etamax-backup.git log --all --format=%h -- "$file"); do
+    git -C ../etamax-backup.git show "$rev:$file" 2>/dev/null |
+      grep -E '^[A-Z0-9_]*(SECRET|TOKEN|PASS|URI|CODE)[A-Z0-9_]*='
   done
+done | sort -u |
+while IFS='=' read -r name value; do
+  value=$(printf '%s' "$value" | tr -d "\"'\r")
+  [ ${#value} -ge 8 ] && [ -n "$(git log --all --format=%h -S"$value")" ] && echo "still present: $name"
 done
 ```
 
-A hit can be a placeholder that also appears in an example file. Check each one. This checks the last version of
-each file only; earlier values are covered by the path removal.
+This checks every committed version. A hit can be a placeholder that also appears in an example file; check each.
 
 ## 5. Force push (Allen only)
 
