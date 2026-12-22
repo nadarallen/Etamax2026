@@ -64,3 +64,13 @@ still reads `NEXT_PUBLIC_PAYMENT_BYPASS_CODE` and has a hard-coded fallback lite
 - Checks at `e0254fb`: `tsc --noEmit` exit 0; `src/middleware.ts` now lint-clean; eslint total down by one error from the branch base; gitleaks on `98c7ec5..HEAD` clean.
 - Still open: H3 (eligibility enforced only in the browser; product decision), H4 (unused `initiatePaymentAction`).
 - Status: the project is a development copy, not in production. Credentials that leaked in earlier history must be revoked at each provider; code changes do not remove them from history.
+
+## Follow-up 2026-12-22: plain-text passwords
+
+- `user.generatedPassword` is no longer in the schema and nothing writes it (registration, admin reset and
+  `scripts/seed-admin.js`). Passwords are still emailed; only the bcrypt hash is stored.
+- The admin export and `/admin/passwords` page (now "Student Accounts") list all students with no password.
+- `getUsersAction` now uses a field allow-list, so legacy values are not returned before the migration runs.
+- **Pending:** existing values remain in the database until
+  `npm run migrate:unset-generated-password` is run (`-- --dry-run` first) with `MONGODB_URI` set.
+- History purge of `.env` files: plan in `env-history-purge-plan.md`; not run.
