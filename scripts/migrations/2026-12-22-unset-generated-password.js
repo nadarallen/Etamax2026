@@ -3,17 +3,18 @@
  * One-off, idempotent migration: removes the legacy plain-text `generatedPassword`
  * field from every user document.
  *
- *   MONGODB_URI=... npm run migrate:unset-generated-password -- --dry-run   (count only)
- *   MONGODB_URI=... npm run migrate:unset-generated-password                (apply)
+ *   npm run migrate:unset-generated-password                (dry run: count only, the default)
+ *   npm run migrate:unset-generated-password -- --apply     (write)
  *
- * The URI is read from the environment only; no .env file is loaded.
+ * MONGODB_URI is read from the environment only; no .env file is loaded. Set it without
+ * leaving the password in shell history: `read -rs MONGODB_URI && export MONGODB_URI`
  */
 const mongoose = require('mongoose');
 
 const FILTER = { generatedPassword: { $exists: true } };
 
-// Uses the native collection: the app schema no longer declares the field,
-// so a Mongoose strict-mode update would silently drop the $unset.
+// Uses the native collection, so the result does not depend on how (or whether)
+// the app schema declares the legacy field.
 async function unsetGeneratedPasswords(users, { dryRun }) {
     if (dryRun) {
         return { matched: await users.countDocuments(FILTER), modified: 0 };
@@ -23,13 +24,18 @@ async function unsetGeneratedPasswords(users, { dryRun }) {
     return { matched: res.matchedCount, modified: res.modifiedCount };
 }
 
-async function main(args) {
-    // Refuse unknown arguments so a mistyped --dry-run cannot write.
-    const unknown = args.filter(arg => arg !== '--dry-run');
+// Writes only with an explicit --apply. `npm run <script> --dry-run` (no `--`) reaches
+// the script as npm_config_dry_run instead of an argument, so that wins over --apply.
+function resolveDryRun(args, env = process.env) {
+    const unknown = args.filter(arg => arg !== '--apply' && arg !== '--dry-run');
     if (unknown.length > 0) {
-        throw new Error(`Unknown argument(s): ${unknown.join(' ')}. Only --dry-run is supported.`);
+        throw new Error(`Unknown argument(s): ${unknown.join(' ')}. Use --apply or --dry-run.`);
     }
-    const dryRun = args.includes('--dry-run');
+    return !args.includes('--apply') || args.includes('--dry-run') || env.npm_config_dry_run === 'true';
+}
+
+async function main(args) {
+    const dryRun = resolveDryRun(args);
 
     const uri = process.env.MONGODB_URI;
     if (!uri) {
@@ -41,7 +47,7 @@ async function main(args) {
         const { db } = mongoose.connection;
         const { matched, modified } = await unsetGeneratedPasswords(db.collection('users'), { dryRun });
         console.log(dryRun
-            ? `[dry-run] database "${db.databaseName}": ${matched} user(s) have generatedPassword. Nothing changed.`
+            ? `[dry-run] database "${db.databaseName}": ${matched} user(s) have generatedPassword. Nothing changed; run with -- --apply to write.`
             : `database "${db.databaseName}": removed generatedPassword from ${modified} of ${matched} matching user(s).`);
     } finally {
         await mongoose.disconnect();
@@ -55,4 +61,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { unsetGeneratedPasswords };
+module.exports = { resolveDryRun, unsetGeneratedPasswords };
