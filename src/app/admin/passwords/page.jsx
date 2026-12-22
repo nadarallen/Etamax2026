@@ -2,14 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { getAllUserPasswordsAction } from '@/server-actions/admin';
-import { Search, Download, Copy, Eye, EyeOff, Key } from 'lucide-react';
+import { Search, Download, Users } from 'lucide-react';
 
 export default function AdminPasswordsPage() {
     const [credentials, setCredentials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const [showPasswords, setShowPasswords] = useState(false);
-    const [copiedId, setCopiedId] = useState(null);
 
     useEffect(() => {
         async function fetchCredentials() {
@@ -21,8 +19,8 @@ export default function AdminPasswordsPage() {
                 }
                 setCredentials(result.credentials || []);
             } catch (error) {
-                console.error('Failed to fetch credentials:', error);
-                alert('Failed to load user credentials');
+                console.error('Failed to fetch student accounts:', error);
+                alert('Failed to load student accounts');
             } finally {
                 setLoading(false);
             }
@@ -37,21 +35,14 @@ export default function AdminPasswordsPage() {
         cred.rollNumber.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const copyToClipboard = (text, id) => {
-        navigator.clipboard.writeText(text);
-        setCopiedId(id);
-        setTimeout(() => setCopiedId(null), 2000);
-    };
-
     const exportToCSV = () => {
-        const headers = ['Name', 'Email', 'Roll Number', 'Branch', 'Semester', 'Password', 'Created At'];
+        const headers = ['Name', 'Email', 'Roll Number', 'Branch', 'Semester', 'Created At'];
         const rows = filteredCredentials.map(cred => [
             cred.name,
             cred.email,
             cred.rollNumber,
             cred.branch,
             cred.semester,
-            cred.password,
             new Date(cred.createdAt).toLocaleString()
         ]);
 
@@ -64,7 +55,7 @@ export default function AdminPasswordsPage() {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `user-credentials-${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `student-accounts-${new Date().toISOString().split('T')[0]}.csv`;
         a.click();
         window.URL.revokeObjectURL(url);
     };
@@ -72,7 +63,7 @@ export default function AdminPasswordsPage() {
     if (loading) {
         return (
             <div className="min-h-screen pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto">
-                <div className="text-center text-white">Loading user credentials...</div>
+                <div className="text-center text-white">Loading student accounts...</div>
             </div>
         );
     }
@@ -83,11 +74,11 @@ export default function AdminPasswordsPage() {
             <div className="mb-8">
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-3 rounded-lg bg-purple-500/20 text-purple-400">
-                        <Key size={28} />
+                        <Users size={28} />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-bold text-white">All User Passwords</h1>
-                        <p className="text-gray-400 text-sm">View and manage user credentials</p>
+                        <h1 className="text-3xl font-bold text-white">All Student Accounts</h1>
+                        <p className="text-gray-400 text-sm">View and export student accounts</p>
                     </div>
                 </div>
 
@@ -107,13 +98,6 @@ export default function AdminPasswordsPage() {
 
                     {/* Actions */}
                     <div className="flex gap-3">
-                        <button
-                            onClick={() => setShowPasswords(!showPasswords)}
-                            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white transition-colors"
-                        >
-                            {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
-                            {showPasswords ? 'Hide' : 'Show'} Passwords
-                        </button>
                         <button
                             onClick={exportToCSV}
                             className="flex items-center gap-2 px-4 py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/30 rounded-lg text-green-400 transition-colors"
@@ -139,7 +123,6 @@ export default function AdminPasswordsPage() {
                                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Email</th>
                                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Roll Number</th>
                                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Branch</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Password</th>
                                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Created</th>
                             </tr>
                         </thead>
@@ -150,24 +133,6 @@ export default function AdminPasswordsPage() {
                                     <td className="px-4 py-3 text-sm text-gray-300">{cred.email}</td>
                                     <td className="px-4 py-3 text-sm text-gray-300">{cred.rollNumber}</td>
                                     <td className="px-4 py-3 text-sm text-gray-300">{cred.branch}</td>
-                                    <td className="px-4 py-3 text-sm">
-                                        <div className="flex items-center gap-2">
-                                            <code className="px-2 py-1 bg-white/10 rounded text-purple-400 font-mono">
-                                                {showPasswords ? cred.password : '••••••••'}
-                                            </code>
-                                            <button
-                                                onClick={() => copyToClipboard(cred.password, cred.id)}
-                                                className="p-1 hover:bg-white/10 rounded transition-colors"
-                                                title="Copy password"
-                                            >
-                                                {copiedId === cred.id ? (
-                                                    <span className="text-green-400 text-xs">✓</span>
-                                                ) : (
-                                                    <Copy size={14} className="text-gray-400" />
-                                                )}
-                                            </button>
-                                        </div>
-                                    </td>
                                     <td className="px-4 py-3 text-sm text-gray-400">
                                         {new Date(cred.createdAt).toLocaleDateString()}
                                     </td>

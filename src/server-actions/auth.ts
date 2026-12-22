@@ -66,10 +66,10 @@ export async function registerAction(prevState: AuthState, formData: FormData): 
         // Generate Random Password
         const { customAlphabet } = await import('nanoid');
         const nanoid = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', 10);
-        const generatedPassword = nanoid();
+        const initialPassword = nanoid();
 
         // Hash Password
-        const passwordHash = await bcrypt.hash(generatedPassword, 10);
+        const passwordHash = await bcrypt.hash(initialPassword, 10);
 
         // Create User
         const newUser = await User.create({
@@ -77,7 +77,6 @@ export async function registerAction(prevState: AuthState, formData: FormData): 
             email,
             phone,
             passwordHash,
-            generatedPassword,
             role,
             rollNumber: role === Role.STUDENT ? rollNumber : undefined,
             branch: role === Role.STUDENT ? branch : undefined,
@@ -94,7 +93,7 @@ export async function registerAction(prevState: AuthState, formData: FormData): 
                     <p style="font-size: 16px;">Welcome to the Etamax family. Your account has been successfully created.</p>
                     <div style="background-color: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0;">
                         <p style="margin: 5px 0;"><strong>Email:</strong> ${email}</p>
-                        <p style="margin: 5px 0;"><strong>Password:</strong> ${generatedPassword}</p>
+                        <p style="margin: 5px 0;"><strong>Password:</strong> ${initialPassword}</p>
                     </div>
                     <p style="font-size: 14px; color: #666;">Please use these credentials to login.</p>
                     <div style="text-align: center; margin-top: 30px;">

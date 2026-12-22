@@ -151,7 +151,6 @@ export async function resendPasswordEmailAction(userId: string) {
         // 2. Hash and Update
         const passwordHash = await bcrypt.hash(newPassword, 10);
         user.passwordHash = passwordHash;
-        user.generatedPassword = newPassword; // Optional: Keep track of last generated? Or we can omit this field updates if we don't want to store it. Ideally we shouldn't store it but the schema has it.
         await user.save();
 
         // 3. Send Email

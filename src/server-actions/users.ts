@@ -11,7 +11,11 @@ export async function getUsersAction() {
     if (session?.role !== Role.SUPER_ADMIN) return [];
 
     await connectToDatabase();
-    const users = await User.find({}).sort({ createdAt: -1 }).lean();
+    // Allow-list: never send password hashes, tokens or legacy fields still in the database to the client
+    const users = await User.find({})
+        .select('name email phone role college rollNumber branch semester createdAt updatedAt')
+        .sort({ createdAt: -1 })
+        .lean();
 
     return JSON.parse(JSON.stringify(users)); // Serialize
 }

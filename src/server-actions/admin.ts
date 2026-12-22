@@ -81,7 +81,7 @@ export async function rejectPaymentAction(formData: FormData) {
 }
 
 /**
- * Get all user passwords for admin panel
+ * Get all student accounts for the admin panel (never includes passwords)
  * Only accessible by SUPER_ADMIN
  */
 export async function getAllUserPasswordsAction() {
@@ -91,25 +91,21 @@ export async function getAllUserPasswordsAction() {
 
         // Security: Only SUPER_ADMIN can access
         if (!session || session.user?.user_metadata?.role !== 'SUPER_ADMIN') {
-            return { error: 'Unauthorized. Only super admins can access user passwords.' };
+            return { error: 'Unauthorized. Only super admins can access student accounts.' };
         }
 
         await connectToDatabase();
         const User = (await import('@/models/User')).default;
 
-        // Fetch all users with passwords (excluding admins)
+        // Fetch all students (excluding admins)
         const users = await User.find(
-            {
-                role: 'STUDENT',
-                generatedPassword: { $exists: true, $ne: null }
-            },
+            { role: 'STUDENT' },
             {
                 name: 1,
                 email: 1,
                 rollNumber: 1,
                 branch: 1,
                 semester: 1,
-                generatedPassword: 1,
                 createdAt: 1
             }
         )
@@ -124,13 +120,12 @@ export async function getAllUserPasswordsAction() {
             rollNumber: user.rollNumber || 'N/A',
             branch: user.branch || 'N/A',
             semester: user.semester || 'N/A',
-            password: user.generatedPassword || 'N/A',
             createdAt: user.createdAt.toISOString()
         }));
 
         return { success: true, credentials };
     } catch (error) {
-        console.error('Error fetching user passwords:', error);
-        return { error: 'Failed to fetch user passwords' };
+        console.error('Error fetching student accounts:', error);
+        return { error: 'Failed to fetch student accounts' };
     }
 }

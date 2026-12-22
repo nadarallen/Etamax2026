@@ -108,7 +108,7 @@ function AdminContent() {
                     </Link>
                     <Link href="/admin/passwords">
                         <button className="bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 border border-purple-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2">
-                            <Key size={16} /> All Passwords
+                            <Key size={16} /> Student Accounts
                         </button>
                     </Link>
                     <Link href="/admin/create-event">
