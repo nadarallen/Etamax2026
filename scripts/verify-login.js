@@ -6,8 +6,10 @@ const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: '../.env.local' });
 
 const uri = process.env.MONGODB_URI;
+const adminPassword = process.env.ADMIN_PASSWORD;
 
 if (!uri) { console.error('No URI'); process.exit(1); }
+if (!adminPassword) { console.error('No ADMIN_PASSWORD found in .env.local'); process.exit(1); }
 
 async function check() {
     try {
@@ -15,7 +17,7 @@ async function check() {
         console.log('Connected.');
 
         const email = 'superadmin@etamax.com';
-        const pass = 'password123';
+        const pass = adminPassword;
 
         const user = await mongoose.connection.db.collection('users').findOne({ email });
         console.log('User found:', !!user);
@@ -25,7 +27,7 @@ async function check() {
             console.log('Has Hash:', !!user.passwordHash);
             if (user.passwordHash) {
                 const match = await bcrypt.compare(pass, user.passwordHash);
-                console.log('Password "password123" matches:', match);
+                console.log('Password matches:', match);
             }
         }
 

@@ -6,6 +6,13 @@ const { createClient } = require('@supabase/supabase-js');
 const url = 'https://gcaohjowfxcrhehqglwv.supabase.co';
 const key = 'sb_publishable_hR5FeWrt2obk419MoyAezQ_29uzmaaU';
 
+const testUserPassword = process.env.TEST_USER_PASSWORD;
+
+if (!testUserPassword) {
+    console.error('TEST_USER_PASSWORD must be set in environment variables.');
+    process.exit(1);
+}
+
 const supabase = createClient(url, key);
 
 async function testRandomRegistration() {
@@ -14,7 +21,7 @@ async function testRandomRegistration() {
 
     const { data, error } = await supabase.auth.signUp({
         email: randomEmail,
-        password: 'password123',
+        password: testUserPassword,
         options: {
             data: { name: 'Test User' }
         }

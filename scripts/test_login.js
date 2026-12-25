@@ -7,13 +7,20 @@ const { createClient } = require('@supabase/supabase-js');
 const url = 'https://gcaohjowfxcrhehqglwv.supabase.co';
 const key = 'sb_publishable_hR5FeWrt2obk419MoyAezQ_29uzmaaU';
 
+const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+
+if (!superAdminPassword) {
+    console.error('SUPER_ADMIN_PASSWORD must be set in environment variables.');
+    process.exit(1);
+}
+
 const supabase = createClient(url, key);
 
 async function test() {
     console.log("Attempting to login as super@etamax.com...");
     const { data, error } = await supabase.auth.signInWithPassword({
         email: 'super@etamax.com',
-        password: 'password123'
+        password: superAdminPassword
     });
 
     if (error) {
