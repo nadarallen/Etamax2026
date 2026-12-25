@@ -6,6 +6,14 @@ const { createClient } = require('@supabase/supabase-js');
 const url = 'https://gcaohjowfxcrhehqglwv.supabase.co';
 const key = 'sb_publishable_hR5FeWrt2obk419MoyAezQ_29uzmaaU';
 
+const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+const clubAdminPassword = process.env.CLUB_ADMIN_PASSWORD;
+
+if (!superAdminPassword || !clubAdminPassword) {
+    console.error('SUPER_ADMIN_PASSWORD and CLUB_ADMIN_PASSWORD must be set in environment variables.');
+    process.exit(1);
+}
+
 const supabase = createClient(url, key);
 
 async function registerAdmins() {
@@ -14,7 +22,7 @@ async function registerAdmins() {
     // 1. Register Super Admin
     const { data: d1, error: e1 } = await supabase.auth.signUp({
         email: 'superadmin@etamax.com',
-        password: 'password123',
+        password: superAdminPassword,
         options: {
             data: { name: 'Super Admin New' }
         }
@@ -26,7 +34,7 @@ async function registerAdmins() {
     // 2. Register Club Admin
     const { data: d2, error: e2 } = await supabase.auth.signUp({
         email: 'clubadmin@etamax.com',
-        password: 'password123',
+        password: clubAdminPassword,
         options: {
             data: { name: 'Club Admin New' }
         }

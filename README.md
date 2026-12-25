@@ -1,58 +1,74 @@
-# 🌌 Etamax 2026 - Official College Fest Platform
+# Etamax 2026 - College Fest Platform
 
-Welcome to the official repository for **Etamax 2026**, the annual cultural, technical, and sports festival platform. This custom-built software serves as the central mission control, orchestrating student registrations, team collaborations, secure payment gates, real-time ticket allocation, and comprehensive administrative command centers.
+An archived record of the **Etamax 2026** cultural, technical, and sports festival platform. It includes student registrations, team management, Razorpay payment integration, ticket allocation, and an admin dashboard.
 
-Designed with an immersive **Galaxy & Space exploration theme**, the platform uses dark backgrounds, neon accents, and canvas-based animations to deliver a premium user experience.
+## Status
+
+This repository is an archived record of the Etamax 2026 fest platform. Production used a different, better implementation. It is not maintained, has known security gaps, and is not meant to be deployed as is. Any sample or setup use should be local only.
 
 ---
 
-## 🚀 Technical Highlights & Badges
+## Technical Highlights & Badges
 
 [![Next.js 15](https://img.shields.io/badge/Framework-Next.js%2015%20(App%20Router)-blueviolet?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![MongoDB Atlas](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Razorpay](https://img.shields.io/badge/Payments-Razorpay-02042B?style=for-the-badge&logo=razorpay&logoColor=white)](https://razorpay.com/)
 [![Upstash Redis](https://img.shields.io/badge/Rate%20Limiting-Upstash%20Redis-FF4A00?style=for-the-badge&logo=redis&logoColor=white)](https://upstash.com/)
-[![Theme](https://img.shields.io/badge/Theme-Cosmic%20%2F%20Galaxy-7928CA?style=for-the-badge&logo=nebula)](https://etamax2026.in)
+![Theme](https://img.shields.io/badge/Theme-Cosmic%20%2F%20Galaxy-7928CA?style=for-the-badge&logo=nebula)
 
 ---
 
-## 📸 Screenshots & System Showcase
+## Screenshots & System Showcase
 
-### 📊 Real-time Student Analytics View
-Tracks participation checks, event registrations by category, and student departments in a glassmorphic space layout.
+### Real-time Student Analytics View
+Tracks participation checks, event registrations by category, and student departments in a glassmorphic layout.
 ![Student Analytics](./public/assets/showcase/1.jpeg)
 
-### 🪐 Events Dashboard & Management
+### Events Dashboard & Management
 A control panel for event admins to edit slot timetables, create new events, access the offline registry desk, and export reports.
 ![Event Management Dashboard](./public/assets/showcase/2.jpeg)
 
-### 🎥 System Demonstration Video
+### System Demonstration Video
 Watch the checkout flow, team creation, slot selection, and webhook payment confirmation in action:
-![System Demo Video](./public/assets/showcase/TEST.mp4)
+[System Demo Video](./public/assets/showcase/TEST.mp4)
 
 ---
 
-## 🌟 Key Features
+## My role
 
-### 👨‍🚀 For Students (The Explorers)
-*   **Cosmic UI/UX**: Immersive space backgrounds, animated particles (`Galaxy.jsx`), and smooth page transitions powered by `Framer Motion`.
+Allen Nadar (GitHub: [nadarallen](https://github.com/nadarallen)): worked across the app with the team. From the commit history: Razorpay payment and webhook fixes, team registration and participation-criteria fixes, slot-wise WhatsApp links and offline email support, admin and student dashboard work, Docker and Nginx setup, MongoDB connection tuning, and later password-handling and session clean-up plus documentation.
+
+## Contributors
+
+Areas below come from the git history and overlap:
+*   **Abhishek Kulbainur** ([original repository](https://github.com/abhishekkulbainur/Etamax2026)): event pages, admin work
+*   **Alison Pinto**: team payments, registration, PDF reports
+*   **JawaanCode27**: teams feature, event management, receipts, WhatsApp links and mail
+*   **Allen Nadar**
+
+---
+
+## Key Features
+
+### For Students
+*   **Cosmic UI/UX**: Space-themed backgrounds, animated particles (`Galaxy.jsx`), and page transitions powered by `Framer Motion`.
 *   **Dynamic Registration**: Real-time event search and filtering by Category (Technical, Cultural, Sports) and Type (Solo, Duo, Group).
 *   **Team Workspace**: Create and manage custom teams for group events through a dedicated "My Teams" control panel.
-*   **Secure Payment Pipeline**: Automated **Razorpay** integration with instant webhook verification to confirm slots.
+*   **Payment Pipeline**: **Razorpay** integration with webhook verification to confirm slots.
 *   **Master Receipts**: PDF receipt generation containing event-specific entry slots and criteria validation.
 *   **Participation Checkers**: Visual progress trackers showing whether a student meets requirements (e.g., minimum solo/group registrations).
 
-### 🛡️ For Administrators (The Controllers)
+### For Administrators
 *   **Real-time Analytics**: Interactive charts showing total registrants, revenue breakdown, and check-in metrics.
-*   **Flexible Event Architect**: Create, modify, and delete events with dynamic pricing, slot sizes, and schedules on the fly.
-*   **Rapid Offline Desk**: A specialized "Rapid Payment" interface designed to record on-the-spot cash payments at physical registration desks.
-*   **Bulk Data Exports**: Download formatted PDF registers and Excel/CSV sheets for every event with a single click.
-*   **Failover Email Notification**: A robust SMTP pipeline with automatic failover (switching between Hostinger and Google App passwords) to ensure registration receipts are always delivered.
+*   **Flexible Event Management**: Create, modify, and delete events with dynamic pricing, slot sizes, and schedules.
+*   **Rapid Offline Desk**: A "Rapid Payment" interface designed to record on-the-spot cash payments at physical registration desks.
+*   **Bulk Data Exports**: Download formatted PDF registers and Excel/CSV sheets for every event.
+*   **Failover Email Notification**: An SMTP pipeline with automatic failover (switching between Hostinger and Google App passwords) to send registration receipts.
 
 ---
 
-## 💾 Database Schema Architecture
+## Database Schema Architecture
 
 The data storage layer uses MongoDB Atlas structured through Mongoose ODM schemas.
 
@@ -141,13 +157,13 @@ classDiagram
 ### Key Schema Optimizations
 *   **Compound Indexes**: A unique index on `{ userId: 1, eventId: 1 }` prevents duplicate student registrations for the same event at the database layer.
 *   **Auditing Snapshot**: The `Registration` document stores a snapshot of `fullName`, `rollNumber`, `branch`, and `semester` at the time of ticket checkout, ensuring records remain accurate even if students modify their profiles later.
-*   **Sparse Indexes**: `etamaxId` uses a sparse index to allow null values for pending checkouts while guaranteeing absolute uniqueness once confirmed.
+*   **Sparse Indexes**: `etamaxId` uses a sparse index to allow null values for pending checkouts while ensuring uniqueness once confirmed.
 
 ---
 
-## ⚙️ Core Architecture & Pipeline Workflows
+## Core Architecture & Pipeline Workflows
 
-The platform leverages Next.js App Router API endpoints combined with Razorpay webhook routing to offer transactional consistency and robust failovers.
+The platform uses Next.js App Router API endpoints combined with Razorpay webhook routing for transactional consistency and failovers.
 
 ### 1. Payment Lifecycle & Verification Flow
 ```mermaid
@@ -230,15 +246,15 @@ flowchart TD
 
 ---
 
-## 🧬 Business & System Rules
+## Business & System Rules
 
-### 🎓 Student Event Participation Criteria
-To earn completion and gain access to event WhatsApp groups, each student profile must satisfy the following dynamic checks evaluated in [criteria.ts](file:///d:/my%20study/Project/Etamax2026/src/lib/criteria.ts):
+### Student Event Participation Criteria
+To earn completion and gain access to event WhatsApp groups, each student profile must satisfy the following dynamic checks evaluated in [src/lib/criteria.ts](src/lib/criteria.ts):
 1.  **Day Coverage**: At least one confirmed registration on **Day 1**, **Day 2**, and **Day 3** of the festival.
 2.  **Category Coverage**: At least one registration in each of the following categories: **Technical**, **Cultural**, and **Seminar**.
 3.  **Team Engagement**: Minimum of one **Team Event** registration (solo-only profiles are flagged as pending).
 
-### 🏦 Admin Offline Desk Cascades ("Leader Pays All")
+### Admin Offline Desk Cascades ("Leader Pays All")
 The rapid offline cash payment desk utilizes a leader-driven model to process team transactions:
 *   An admin searches for a student at the physical registration desk and selects their profile.
 *   The system loads all pending event fees. For team events, **only the Team Leader** has an "Approve Cash" button.
@@ -246,7 +262,7 @@ The rapid offline cash payment desk utilizes a leader-driven model to process te
 
 ---
 
-## 📂 Project Directory Structure
+## Project Directory Structure
 
 The repository is organized following clean, modular Next.js architecture guidelines:
 
@@ -287,13 +303,13 @@ Etamax2026/
 
 ---
 
-## 🛠️ Installation & Setup
+## Installation & Setup
 
-Set up your local environment in minutes:
+Set up your local environment:
 
-### 1. Clone the Space Station
+### 1. Clone the Repository
 ```bash
-git clone https://github.com/abhishekkulbainur/Etamax2026.git
+git clone https://github.com/nadarallen/Etamax2026.git
 cd Etamax2026
 ```
 
@@ -329,27 +345,28 @@ Populate your database with the default event schedule:
 ```bash
 node scripts/seed-events.js
 ```
+Note: the admin seed scripts need passwords in environment variables: `ADMIN_PASSWORD` (`seed-admin.js`, `seed-admin-mongo.js`), `SUPER_ADMIN_PASSWORD` and `CLUB_ADMIN_PASSWORD` (`create_admins.js`); they exit if these are missing.
 
-### 6. Launch the Launchpad (Development Server)
+### 6. Launch the Development Server
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to view your local space station!
+Open [http://localhost:3000](http://localhost:3000) to view the app locally.
 
 ---
 
-## 🐳 Docker Deployment
+## Docker (local)
 
-The application features fully optimized Docker container configurations:
+The local Docker configuration is kept for reference:
 
 ```bash
 # Start Nginx, App, MongoDB, and Redis containers in detached mode
 docker-compose up -d
 ```
-The Docker setup compiles the Next.js app in `standalone` output mode to guarantee minimal container image sizing and maximum throughput.
+The Docker setup compiles the Next.js app in `standalone` output mode.
 
 ---
 
-## 🛡️ License & Copyright
+## License
 
-This project is proprietary software custom-designed for **Etamax 2026**. All rights reserved.
+MIT License, see [LICENSE](./LICENSE).

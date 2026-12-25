@@ -7,9 +7,15 @@ const { z } = require('zod');
 require('dotenv').config({ path: '../.env.local' });
 
 const uri = process.env.MONGODB_URI;
+const adminPassword = process.env.ADMIN_PASSWORD;
 
 if (!uri) {
     console.error('No MONGODB_URI found in .env.local');
+    process.exit(1);
+}
+
+if (!adminPassword) {
+    console.error('No ADMIN_PASSWORD found in .env.local');
     process.exit(1);
 }
 
@@ -30,7 +36,7 @@ async function seedAdmins() {
         console.log('Connected to MongoDB');
 
         const salt = await bcrypt.genSalt(10);
-        const hash = await bcrypt.hash('password123', salt);
+        const hash = await bcrypt.hash(adminPassword, salt);
 
         const admins = [
             {

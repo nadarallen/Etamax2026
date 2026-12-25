@@ -5,10 +5,15 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') }
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'superadmin@etamax.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'ChangeMe123!';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 if (!MONGODB_URI) {
     console.error('❌ MONGODB_URI is undefined in .env');
+    process.exit(1);
+}
+
+if (!ADMIN_PASSWORD) {
+    console.error('❌ ADMIN_PASSWORD is undefined in .env');
     process.exit(1);
 }
 
