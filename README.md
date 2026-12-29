@@ -29,7 +29,38 @@ A control panel for event admins to edit slot timetables, create new events, acc
 
 ### 🎥 System Demonstration Video
 Watch the checkout flow, team creation, slot selection, and webhook payment confirmation in action:
-![System Demo Video](./public/assets/showcase/TEST.mp4)
+[System Demo Video](./public/assets/showcase/TEST.mp4)
+
+---
+
+## How it works
+
+Students sign up for festival events, pay online or at a desk, and get a ticket ID. Admins watch the numbers and manage events.
+
+```mermaid
+flowchart LR
+    S["Student"] --> Web["Next.js pages"]
+    A["Admin"] --> Web
+    Web --> Act["Server actions<br/>and API"]
+    Act --> DB[("MongoDB<br/>users, events, slots,<br/>teams, payments")]
+    Act -->|"creates an order"| Pay["Razorpay"]
+    S -->|"pays"| Pay
+    Pay -->|"signed payment result"| Act
+```
+
+1. **Choose.** A student signs in, picks events and time slots, and creates or joins a team for group events.
+2. **Pay.** The server creates a Razorpay order, and the student pays there.
+3. **Confirm.** The server checks Razorpay's signature, then marks the payment as successful and the registrations as confirmed.
+4. **Manage.** Admins create events, take cash at the desk, see the statistics and export lists.
+
+| Part | What it does | Code |
+|---|---|---|
+| Pages and API | Student, club and admin pages, webhook | `src/app/` |
+| Server actions | Registration, teams, payments, desk | `src/server-actions/` |
+| Data | Mongoose models | `src/models/` |
+| Shared code | Sign-in, mail, rate limits, participation rules | `src/lib/` |
+
+The diagrams further below show the webhook route, which also sends the receipt e-mail and cleans up failed payments. The checkout page in this copy confirms the payment through a simpler route that does neither.
 
 ---
 
@@ -233,7 +264,7 @@ flowchart TD
 ## 🧬 Business & System Rules
 
 ### 🎓 Student Event Participation Criteria
-To earn completion and gain access to event WhatsApp groups, each student profile must satisfy the following dynamic checks evaluated in [criteria.ts](file:///d:/my%20study/Project/Etamax2026/src/lib/criteria.ts):
+To earn completion and gain access to event WhatsApp groups, each student profile must satisfy the following dynamic checks evaluated in [criteria.ts](src/lib/criteria.ts):
 1.  **Day Coverage**: At least one confirmed registration on **Day 1**, **Day 2**, and **Day 3** of the festival.
 2.  **Category Coverage**: At least one registration in each of the following categories: **Technical**, **Cultural**, and **Seminar**.
 3.  **Team Engagement**: Minimum of one **Team Event** registration (solo-only profiles are flagged as pending).
